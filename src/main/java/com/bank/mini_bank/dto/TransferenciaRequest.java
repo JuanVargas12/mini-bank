@@ -8,6 +8,9 @@ import java.util.UUID;
 
 public record TransferenciaRequest(
 
+        @NotNull(message = "La cuenta origen es requerida")
+        UUID cuentaOrigenId,
+
         @NotNull(message = "La cuenta destino es requerida")
         UUID cuentaDestinoId,
 
