@@ -6,6 +6,7 @@ import com.bank.mini_bank.service.TransferenciaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -17,11 +18,11 @@ public class TransferenciaController {
 
     private final TransferenciaService transferenciaService;
 
-    // TODO paso 5: reemplazar @RequestParam usuarioId por extracción del JWT
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransaccionResponse transferir(@RequestParam UUID usuarioId,
-                                           @Valid @RequestBody TransferenciaRequest request) {
+    public TransaccionResponse transferir(@Valid @RequestBody TransferenciaRequest request,
+                                           Authentication auth) {
+        UUID usuarioId = (UUID) auth.getPrincipal();
         return transferenciaService.transferir(usuarioId, request);
     }
 }

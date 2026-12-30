@@ -6,6 +6,7 @@ import com.bank.mini_bank.service.RecargaService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -17,11 +18,11 @@ public class RecargaController {
 
     private final RecargaService recargaService;
 
-    // TODO paso 5: reemplazar @RequestParam usuarioId por extracción del JWT
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
-    public TransaccionResponse recargar(@RequestParam UUID usuarioId,
-                                         @Valid @RequestBody RecargaRequest request) {
+    public TransaccionResponse recargar(@Valid @RequestBody RecargaRequest request,
+                                         Authentication auth) {
+        UUID usuarioId = (UUID) auth.getPrincipal();
         return recargaService.recargar(usuarioId, request);
     }
 }

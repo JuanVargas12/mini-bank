@@ -3,6 +3,7 @@ package com.bank.mini_bank.controller;
 import com.bank.mini_bank.dto.UsuarioResponse;
 import com.bank.mini_bank.service.UsuarioService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -14,10 +15,9 @@ public class UsuarioController {
 
     private final UsuarioService usuarioService;
 
-    // TODO paso 5: reemplazar @RequestParam por extracción del JWT
-    // UUID usuarioId = jwtService.extraerUsuarioId(token)
     @GetMapping("/me")
-    public UsuarioResponse me(@RequestParam UUID usuarioId) {
+    public UsuarioResponse me(Authentication auth) {
+        UUID usuarioId = (UUID) auth.getPrincipal();
         return usuarioService.buscarPorId(usuarioId);
     }
 }

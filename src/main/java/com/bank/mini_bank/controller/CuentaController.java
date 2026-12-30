@@ -6,6 +6,7 @@ import com.bank.mini_bank.service.CuentaService;
 import com.bank.mini_bank.service.TransaccionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -19,25 +20,26 @@ public class CuentaController {
     private final CuentaService cuentaService;
     private final TransaccionService transaccionService;
 
-    // TODO paso 5: reemplazar @RequestParam usuarioId por extracción del JWT
     @GetMapping
-    public List<CuentaResponse> listar(@RequestParam UUID usuarioId) {
+    public List<CuentaResponse> listar(Authentication auth) {
+        UUID usuarioId = (UUID) auth.getPrincipal();
         return cuentaService.listar(usuarioId);
     }
 
     @GetMapping("/{id}")
-    public CuentaResponse buscar(@PathVariable UUID id,
-                                  @RequestParam UUID usuarioId) {
+    public CuentaResponse buscar(@PathVariable UUID id, Authentication auth) {
+        UUID usuarioId = (UUID) auth.getPrincipal();
         return cuentaService.buscarPorId(id, usuarioId);
     }
 
     @GetMapping("/{cuentaId}/transacciones")
     public Page<TransaccionResponse> historial(
             @PathVariable UUID cuentaId,
-            @RequestParam UUID usuarioId,
             @RequestParam(defaultValue = "0") int pagina,
-            @RequestParam(defaultValue = "10") int tamano) {
-        cuentaService.buscarPorId(cuentaId, usuarioId); // verifica propiedad
+            @RequestParam(defaultValue = "10") int tamano,
+            Authentication auth) {
+        UUID usuarioId = (UUID) auth.getPrincipal();
+        cuentaService.buscarPorId(cuentaId, usuarioId);
         return transaccionService.historial(cuentaId, pagina, tamano);
     }
 }
