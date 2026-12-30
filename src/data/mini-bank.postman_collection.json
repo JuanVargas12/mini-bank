@@ -524,6 +524,37 @@
       ]
     },
     {
+      "name": "HU8 - Asistente IA",
+      "item": [
+        {
+          "name": "Preguntar al asistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tiene respuesta', () => pm.expect(pm.response.json().respuesta).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{token}}" }
+            ],
+            "url": "{{baseUrl}}/api/v1/asistente",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"pregunta\": \"¿Cuánto es 1 USD en COP aproximadamente?\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "HU7 - Historial",
       "item": [
         {
