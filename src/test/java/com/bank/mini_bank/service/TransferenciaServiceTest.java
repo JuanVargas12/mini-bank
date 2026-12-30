@@ -47,8 +47,10 @@ class TransferenciaServiceTest {
     @BeforeEach
     void setUp() {
         usuarioId = UUID.randomUUID();
-        origenId  = UUID.randomUUID();
-        destinoId = UUID.randomUUID();
+        // UUIDs fijos garantizan que origenId < destinoId → el service siempre
+        // adquiere el lock de origen primero, haciendo los stubs predecibles
+        origenId  = UUID.fromString("00000000-0000-0000-0000-000000000001");
+        destinoId = UUID.fromString("00000000-0000-0000-0000-000000000002");
 
         Usuario juan = Usuario.builder()
                 .id(usuarioId).nombre("Juan").apellido("Vargas")
@@ -75,8 +77,8 @@ class TransferenciaServiceTest {
 
     @Test
     void transferir_saldoSuficiente_debitaOrigenYacreditaDestino() {
-        when(cuentaRepository.findById(origenId)).thenReturn(Optional.of(origen));
-        when(cuentaRepository.findById(destinoId)).thenReturn(Optional.of(destino));
+        when(cuentaRepository.findByIdForUpdate(origenId)).thenReturn(Optional.of(origen));
+        when(cuentaRepository.findByIdForUpdate(destinoId)).thenReturn(Optional.of(destino));
         when(tasaCambioService.obtenerTasa(Divisa.COP, Divisa.COP)).thenReturn(BigDecimal.ONE);
         when(transaccionRepository.save(any(Transaccion.class))).thenAnswer(i -> i.getArgument(0));
 
@@ -90,8 +92,9 @@ class TransferenciaServiceTest {
 
     @Test
     void transferir_saldoInsuficiente_lanzaExcepcion() {
-        when(cuentaRepository.findById(origenId)).thenReturn(Optional.of(origen));
-        when(cuentaRepository.findById(destinoId)).thenReturn(Optional.of(destino));
+        // Service fetchea ambas cuentas con lock ANTES de validar saldo
+        when(cuentaRepository.findByIdForUpdate(origenId)).thenReturn(Optional.of(origen));
+        when(cuentaRepository.findByIdForUpdate(destinoId)).thenReturn(Optional.of(destino));
         // No stub para obtenerTasa — el service valida saldo ANTES de consultar la tasa
 
         TransferenciaRequest request = new TransferenciaRequest(origenId, destinoId, new BigDecimal("999999999"));
@@ -102,8 +105,8 @@ class TransferenciaServiceTest {
 
     @Test
     void transferir_mismaCuenta_lanzaExcepcion() {
-        when(cuentaRepository.findById(origenId)).thenReturn(Optional.of(origen));
-        when(cuentaRepository.findById(origenId)).thenReturn(Optional.of(origen));
+        // request usa origenId para ambos → service llama findByIdForUpdate(origenId) dos veces
+        when(cuentaRepository.findByIdForUpdate(origenId)).thenReturn(Optional.of(origen));
 
         TransferenciaRequest request = new TransferenciaRequest(origenId, origenId, new BigDecimal("1000"));
 
@@ -114,8 +117,9 @@ class TransferenciaServiceTest {
     @Test
     void transferir_cuentaOrigenNoPertenece_lanzaExcepcion() {
         UUID otroUsuarioId = UUID.randomUUID();
-        when(cuentaRepository.findById(origenId)).thenReturn(Optional.of(origen));
-        // No stub para destino — el service lanza antes de buscarlo (falla en check de propiedad)
+        // Service fetchea AMBAS cuentas con lock antes de verificar propiedad
+        when(cuentaRepository.findByIdForUpdate(origenId)).thenReturn(Optional.of(origen));
+        when(cuentaRepository.findByIdForUpdate(destinoId)).thenReturn(Optional.of(destino));
 
         TransferenciaRequest request = new TransferenciaRequest(origenId, destinoId, new BigDecimal("1000"));
 
@@ -126,7 +130,8 @@ class TransferenciaServiceTest {
 
     @Test
     void transferir_cuentaOrigenNoExiste_lanzaExcepcion() {
-        when(cuentaRepository.findById(origenId)).thenReturn(Optional.empty());
+        // UUIDs fijos garantizan que origen (001) se fetchea antes que destino (002)
+        when(cuentaRepository.findByIdForUpdate(origenId)).thenReturn(Optional.empty());
 
         TransferenciaRequest request = new TransferenciaRequest(origenId, destinoId, new BigDecimal("1000"));
 
