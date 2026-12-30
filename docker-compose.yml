@@ -3,7 +3,7 @@ services:
     image: postgres:16
     container_name: minibank-postgres
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_DB: minibank
       POSTGRES_USER: minibank
