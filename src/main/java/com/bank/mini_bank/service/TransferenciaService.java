@@ -30,15 +30,24 @@ public class TransferenciaService {
 
     @Transactional
     public TransaccionResponse transferir(UUID usuarioId, TransferenciaRequest request) {
-        Cuenta origen = cuentaRepository.findById(request.cuentaOrigenId())
-                .orElseThrow(() -> new CuentaNoEncontradaException(request.cuentaOrigenId().toString()));
+        // Bloquear ambas cuentas en orden consistente (UUID menor primero) para evitar deadlock:
+        // Sin esto: T1 bloquea A→B, T2 bloquea B→A simultáneamente → deadlock
+        Cuenta origen, destino;
+        if (request.cuentaOrigenId().compareTo(request.cuentaDestinoId()) <= 0) {
+            origen = cuentaRepository.findByIdForUpdate(request.cuentaOrigenId())
+                    .orElseThrow(() -> new CuentaNoEncontradaException(request.cuentaOrigenId().toString()));
+            destino = cuentaRepository.findByIdForUpdate(request.cuentaDestinoId())
+                    .orElseThrow(() -> new CuentaNoEncontradaException(request.cuentaDestinoId().toString()));
+        } else {
+            destino = cuentaRepository.findByIdForUpdate(request.cuentaDestinoId())
+                    .orElseThrow(() -> new CuentaNoEncontradaException(request.cuentaDestinoId().toString()));
+            origen = cuentaRepository.findByIdForUpdate(request.cuentaOrigenId())
+                    .orElseThrow(() -> new CuentaNoEncontradaException(request.cuentaOrigenId().toString()));
+        }
 
         if (!origen.getUsuario().getId().equals(usuarioId)) {
             throw new TransferenciaInvalidaException("la cuenta origen no pertenece al usuario autenticado");
         }
-
-        Cuenta destino = cuentaRepository.findById(request.cuentaDestinoId())
-                .orElseThrow(() -> new CuentaNoEncontradaException(request.cuentaDestinoId().toString()));
 
         if (origen.getId().equals(destino.getId())) {
             throw new TransferenciaInvalidaException("la cuenta origen y destino no pueden ser la misma");

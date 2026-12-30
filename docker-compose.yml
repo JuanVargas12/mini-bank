@@ -1,4 +1,18 @@
 services:
+  app:
+    build: .
+    container_name: minibank-app
+    ports:
+      - "8081:8081"
+    environment:
+      DB_URL: jdbc:postgresql://postgres:5432/minibank
+      DB_USERNAME: minibank
+      DB_PASSWORD: minibank123
+      JWT_SECRET: dGhpcy1pcy1hLXNlY3JldC1rZXktZm9yLW1pbmktYmFuay0yMDI2LWRldg==
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   postgres:
     image: postgres:16
     container_name: minibank-postgres
