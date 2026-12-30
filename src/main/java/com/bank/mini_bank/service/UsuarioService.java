@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -52,6 +53,13 @@ public class UsuarioService {
 
         usuarioRepository.save(usuario);
 
+        return toResponse(usuario);
+    }
+
+    @Transactional(readOnly = true)
+    public UsuarioResponse buscarPorId(UUID id) {
+        Usuario usuario = usuarioRepository.findById(id)
+                .orElseThrow(() -> new UsuarioNoEncontradoException(id.toString()));
         return toResponse(usuario);
     }
 
