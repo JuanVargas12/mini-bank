@@ -1,0 +1,342 @@
+{
+  "info": {
+    "name": "Mini Bank API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8081" },
+    { "key": "usuarioId", "value": "" },
+    { "key": "cuentaCopId", "value": "" },
+    { "key": "cuentaUsdId", "value": "" },
+    { "key": "cuentaEurId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "HU1 - Auth",
+      "item": [
+        {
+          "name": "Registro (guarda IDs en variables)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.collectionVariables.set('usuarioId', res.id);",
+                  "const cop = res.cuentas.find(c => c.divisa === 'COP');",
+                  "const usd = res.cuentas.find(c => c.divisa === 'USD');",
+                  "const eur = res.cuentas.find(c => c.divisa === 'EUR');",
+                  "pm.collectionVariables.set('cuentaCopId', cop.id);",
+                  "pm.collectionVariables.set('cuentaUsdId', usd.id);",
+                  "pm.collectionVariables.set('cuentaEurId', eur.id);",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('3 cuentas creadas', () => pm.expect(res.cuentas.length).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Juan\",\n  \"apellido\": \"Vargas\",\n  \"fechaNacimiento\": \"2000-05-15\",\n  \"correo\": \"juan@test.com\",\n  \"contrasena\": \"password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro - Correo duplicado (esperado 409)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 409', () => pm.response.to.have.status(409));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombre\": \"Otro\",\n  \"apellido\": \"Usuario\",\n  \"fechaNacimiento\": \"1995-01-01\",\n  \"correo\": \"juan@test.com\",\n  \"contrasena\": \"otraclave123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Registro - Sin nombre (esperado 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/api/v1/auth/registro",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"apellido\": \"Vargas\",\n  \"correo\": \"nuevo@test.com\",\n  \"contrasena\": \"pass1234\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU1 - Usuarios",
+      "item": [
+        {
+          "name": "Ver mi perfil",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/usuarios/me?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "usuarios", "me"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU1 - Cuentas",
+      "item": [
+        {
+          "name": "Listar mis cuentas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('3 cuentas', () => pm.expect(pm.response.json().length).to.eql(3));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cuentas?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "cuentas"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Ver cuenta COP",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cuentas/{{cuentaCopId}}?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "cuentas", "{{cuentaCopId}}"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU4 - Recargas PSE",
+      "item": [
+        {
+          "name": "Recargar 500000 COP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Estado COMPLETADA', () => pm.expect(pm.response.json().estado).to.eql('COMPLETADA'));",
+                  "pm.test('Tipo RECARGA', () => pm.expect(pm.response.json().tipo).to.eql('RECARGA'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recargas?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recargas"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": 500000\n}"
+            }
+          }
+        },
+        {
+          "name": "Recarga - Monto negativo (esperado 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/recargas?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "recargas"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"monto\": -100\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU5 - Transferencias",
+      "item": [
+        {
+          "name": "Transferir Juan→Maria 100000 COP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));",
+                  "pm.test('Contraparte presente', () => pm.expect(pm.response.json().contraparte).to.not.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transferencias?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transferencias"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaOrigenId\": \"{{cuentaCopId}}\",\n  \"cuentaDestinoId\": \"REEMPLAZA-CON-CUENTA-COP-MARIA\",\n  \"monto\": 100000\n}"
+            }
+          }
+        },
+        {
+          "name": "Transferencia - Saldo insuficiente (esperado 422)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 422', () => pm.response.to.have.status(422));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transferencias?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transferencias"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaOrigenId\": \"{{cuentaCopId}}\",\n  \"cuentaDestinoId\": \"REEMPLAZA-CON-CUENTA-COP-MARIA\",\n  \"monto\": 999999999\n}"
+            }
+          }
+        },
+        {
+          "name": "Transferencia - Misma cuenta (esperado 400)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 400', () => pm.response.to.have.status(400));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/transferencias?usuarioId={{usuarioId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "transferencias"],
+              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"cuentaOrigenId\": \"{{cuentaCopId}}\",\n  \"cuentaDestinoId\": \"{{cuentaCopId}}\",\n  \"monto\": 1000\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "HU7 - Historial",
+      "item": [
+        {
+          "name": "Historial cuenta COP",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Tiene contenido', () => pm.expect(pm.response.json().content).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{baseUrl}}/api/v1/cuentas/{{cuentaCopId}}/transacciones?usuarioId={{usuarioId}}&pagina=0&tamano=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "v1", "cuentas", "{{cuentaCopId}}", "transacciones"],
+              "query": [
+                { "key": "usuarioId", "value": "{{usuarioId}}" },
+                { "key": "pagina", "value": "0" },
+                { "key": "tamano", "value": "10" }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
