@@ -4,16 +4,65 @@
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    { "key": "baseUrl", "value": "http://localhost:8081" },
-    { "key": "usuarioId", "value": "" },
-    { "key": "cuentaCopId", "value": "" },
-    { "key": "cuentaUsdId", "value": "" },
-    { "key": "cuentaEurId", "value": "" }
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8081"
+    },
+    {
+      "key": "usuarioId",
+      "value": ""
+    },
+    {
+      "key": "cuentaCopId",
+      "value": ""
+    },
+    {
+      "key": "cuentaUsdId",
+      "value": ""
+    },
+    {
+      "key": "cuentaEurId",
+      "value": ""
+    },
+    {
+      "key": "token",
+      "value": ""
+    }
   ],
   "item": [
     {
       "name": "HU1 - Auth",
       "item": [
+        {
+          "name": "Login (guarda token en variable)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.collectionVariables.set(\"token\", res.token);",
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Token presente\", () => pm.expect(res.token).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}/api/v1/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\"correo\": \"juan@test.com\", \"contrasena\": \"password123\"}"
+            }
+          }
+        },
         {
           "name": "Registro (guarda IDs en variables)",
           "event": [
@@ -37,7 +86,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/auth/registro",
             "body": {
               "mode": "raw",
@@ -59,7 +113,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/auth/registro",
             "body": {
               "mode": "raw",
@@ -81,7 +140,12 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
             "url": "{{baseUrl}}/api/v1/auth/registro",
             "body": {
               "mode": "raw",
@@ -110,10 +174,28 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/usuarios/me?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "usuarios", "me"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
-            }
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "usuarios",
+                "me"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
           }
         }
       ]
@@ -138,10 +220,27 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/cuentas?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "cuentas"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
-            }
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cuentas"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
           }
         },
         {
@@ -150,10 +249,28 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/cuentas/{{cuentaCopId}}?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "cuentas", "{{cuentaCopId}}"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
-            }
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cuentas",
+                "{{cuentaCopId}}"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
           }
         }
       ]
@@ -177,12 +294,32 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/recargas?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "recargas"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recargas"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -204,12 +341,32 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/recargas?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "recargas"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "recargas"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -223,7 +380,7 @@
       "name": "HU5 - Transferencias",
       "item": [
         {
-          "name": "Transferir Juan→Maria 100000 COP",
+          "name": "Transferir Juan\u00e2\u2020\u2019Maria 100000 COP",
           "event": [
             {
               "listen": "test",
@@ -237,12 +394,32 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/transferencias?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "transferencias"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transferencias"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -264,12 +441,32 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/transferencias?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "transferencias"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transferencias"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -291,12 +488,32 @@
           ],
           "request": {
             "method": "POST",
-            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/api/v1/transferencias?usuarioId={{usuarioId}}",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "transferencias"],
-              "query": [{ "key": "usuarioId", "value": "{{usuarioId}}" }]
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "transferencias"
+              ],
+              "query": [
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                }
+              ]
             },
             "body": {
               "mode": "raw",
@@ -326,14 +543,37 @@
             "method": "GET",
             "url": {
               "raw": "{{baseUrl}}/api/v1/cuentas/{{cuentaCopId}}/transacciones?usuarioId={{usuarioId}}&pagina=0&tamano=10",
-              "host": ["{{baseUrl}}"],
-              "path": ["api", "v1", "cuentas", "{{cuentaCopId}}", "transacciones"],
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "v1",
+                "cuentas",
+                "{{cuentaCopId}}",
+                "transacciones"
+              ],
               "query": [
-                { "key": "usuarioId", "value": "{{usuarioId}}" },
-                { "key": "pagina", "value": "0" },
-                { "key": "tamano", "value": "10" }
+                {
+                  "key": "usuarioId",
+                  "value": "{{usuarioId}}"
+                },
+                {
+                  "key": "pagina",
+                  "value": "0"
+                },
+                {
+                  "key": "tamano",
+                  "value": "10"
+                }
               ]
-            }
+            },
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{token}}"
+              }
+            ]
           }
         }
       ]
